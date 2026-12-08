@@ -32,6 +32,7 @@
     h += '<div class="actions">';
     if (p.phone) h += '<a class="btn btn-primary" href="' + esc(tel(p.phone)) + '">اتصل</a>';
     h += '<a class="btn btn-ghost" href="' + esc(p.link) + '" target="_blank" rel="noreferrer">افتح على الخريطة</a>';
+    if (full) h += '<button class="btn btn-ghost" data-share="' + esc(p.id) + '">شارك المكان</button>';
     h += '</div></article>';
     return h;
   }
@@ -118,6 +119,32 @@
     }
     window.scrollTo(0, 0);
   }
+
+  function shareText(p) {
+    var lines = [p.name];
+    if (p.phone) lines.push('تليفون: ' + p.phone);
+    if (p.addr) lines.push('العنوان: ' + p.addr);
+    lines.push('من دليل قلين: ' + location.origin + location.pathname);
+    return lines.join('\n');
+  }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-share]');
+    if (!b || !DATA) return;
+    var id = b.getAttribute('data-share');
+    var p = DATA.places.filter(function (x) { return x.id === id; })[0];
+    if (!p) return;
+    var txt = shareText(p);
+    if (navigator.share) {
+      navigator.share({ title: p.name, text: txt }).catch(function () {});
+      return;
+    }
+    var ta = document.createElement('textarea');
+    ta.value = txt; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); b.textContent = 'تم النسخ'; } catch (err) { b.textContent = 'مش قادر أنسخ'; }
+    document.body.removeChild(ta);
+    setTimeout(function () { b.textContent = 'شارك المكان'; }, 1800);
+  });
 
   var t = null;
   input.addEventListener('input', function () {
