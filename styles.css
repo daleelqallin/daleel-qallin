@@ -42,3 +42,6 @@ a{color:inherit;text-decoration:none}
 
 /* photo area: full card width whether it's an image or the placeholder letter */
 .card .photo{width:100%;height:auto;aspect-ratio:16/9;max-height:220px}
+
+/* nearest button on home */
+.btn.near{width:100%;margin:0 0 12px;background:var(--teal);color:#fff;border:0;font-family:inherit;font-size:15px;cursor:pointer}

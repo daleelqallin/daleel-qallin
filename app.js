@@ -23,6 +23,7 @@
     h += '<div class="photo">' + (p.img ? '<img src="' + esc(p.img) + '" alt="' + esc(p.name) + '" loading="lazy">' : mark(p.cat)) + '</div>';
     h += '<h3>' + esc(p.name) + '</h3>';
     h += '<span class="cat">' + esc(p.cat) + '</span>';
+    if (p._d != null) h += '<p class="row muted"><b>يبعد عنك:</b> ' + p._d.toFixed(1) + ' كم</p>';
     h += '<p class="row"><b>' + (p.desc ? 'بيقدّم:' : 'النوع:') + '</b> ' + esc(p.desc || p.type || 'مش متاح') + '</p>';
     h += '<p class="row"><b>التليفون:</b> ' + esc(p.phone || 'مش متاح') + '</p>';
     var addrTxt = p.addr || (p.pc ? 'مش متاح — بلس كود: ' + p.pc : 'مش متاح');
@@ -41,7 +42,8 @@
   function home() {
     var counts = {};
     DATA.places.forEach(function (p) { counts[p.cat] = (counts[p.cat] || 0) + 1; });
-    var h = '<div class="grid">';
+    var h = '<button class="btn btn-primary near" id="near">📍 الأقرب ليّا</button>';
+    h += '<div class="grid">';
     DATA.categories.forEach(function (c) {
       h += '<a class="tile" href="#/c/' + encodeURIComponent(c) + '">';
       h += '<span class="mark">' + mark(c) + '</span>';
@@ -145,6 +147,42 @@
     try { document.execCommand('copy'); b.textContent = 'تم النسخ'; } catch (err) { b.textContent = 'مش قادر أنسخ'; }
     document.body.removeChild(ta);
     setTimeout(function () { b.textContent = 'شارك المكان'; }, 1800);
+  });
+
+  function distance(a, b, c, d) {
+    var R = 6371, r = Math.PI / 180;
+    var dLat = (c - a) * r, dLon = (d - b) * r;
+    var x = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(a * r) * Math.cos(c * r) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return 2 * R * Math.asin(Math.sqrt(x));
+  }
+
+  function nearest() {
+    var btn = document.getElementById('near');
+    if (!navigator.geolocation) { view.innerHTML = '<p class="loading">متصفحك مش بيدعم تحديد الموقع</p>'; return; }
+    if (btn) btn.textContent = 'جاري تحديد موقعك…';
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      var la = pos.coords.latitude, lo = pos.coords.longitude;
+      var list2 = DATA.places.filter(function (p) { return p.lat && p.lon; }).map(function (p) {
+        p._d = distance(la, lo, p.lat, p.lon);
+        return p;
+      }).sort(function (a, b) { return a._d - b._d; }).slice(0, 60);
+      var h = '<a class="back" href="#/">→ كل التصنيفات</a>';
+      h += '<h2 style="font-size:18px;margin:0 0 10px">الأقرب ليك</h2>';
+      h += '<p class="row muted" style="margin-bottom:10px">' + list2.length + ' مكان — مرتب بالمسافة من مكانك</p>';
+      list2.forEach(function (p) { h += card(p, false); });
+      view.innerHTML = h;
+      window.scrollTo(0, 0);
+    }, function () {
+      home();
+      var msg = document.createElement('p');
+      msg.className = 'loading';
+      msg.textContent = 'مش قادر أحدد موقعك — اختار التصنيف اللي تحتاج';        view.insertBefore(msg, view.firstChild);
+    }, { timeout: 10000, maximumAge: 60000 });
+  }
+
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('#near')) nearest();
   });
 
   var t = null;
