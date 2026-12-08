@@ -67,17 +67,24 @@
 
   function about() {
     view.innerHTML = '<div class="about"><h2 style="font-size:18px;margin:0 0 10px">عن الدليل</h2>' +
-      '<p>دليل محلات وخدمات مركز قلين — كفر الشيخ. البيانات متجمعة من خرائط جوجل وصفحات المحلات على فيسبوك ودلائل محلية، آخر تحديث ٨ ديسمبر ٢٠٢٦.</p>' +
+      '<p>دليل محلات وخدمات مركز قلين — كفر الشيخ. الأسماء والتليفونات والعناوين والتقييمات كلها متجمعة من خرائط جوجل، وكل مكان فيه لينك يفتحه على الخريطة. آخر تحديث: ' + esc(DATA.updated || '') + '.</p>' +
+      '<p>أوصاف «بيقدّم إيه» مأخوذة من تقييمات الزباين المكتوبة على جوجل، مش من كلام من عندنا.</p>' +
       '<p>أي خانة مش متأكدين منها مكتوب جنبها «مش متاح» — مفيش رقم أو عنوان أو صنف منيو مكتوب بالتخمين. الأرقام والعناوين محتاجة تأكيد بمكالمة قبل الاعتماد عليها.</p>' +
       '<p>التطبيق بيشتغل من غير نت بعد أول فتح.</p></div>';
   }
 
+  function phvars(p) {
+    var d = String(p.phone || '').replace(/\D/g, '');
+    if (!d) return '';
+    var no0 = d.replace(/^0+/, '');
+    return ' ' + d + ' ' + no0 + ' 20' + no0;
+  }
   function search(q) {
     var nq = norm(q);
     var words = nq.split(' ').filter(Boolean);
     var res = DATA.places.filter(function (p) {
       if (!words.length) return false;
-      var hay = norm(p.name + ' ' + p.type + ' ' + p.addr + ' ' + p.cat + ' ' + p.note);
+      var hay = norm(p.name + ' ' + p.type + ' ' + p.addr + ' ' + p.cat + ' ' + (p.note || '') + phvars(p));
       return words.every(function (w) { return hay.indexOf(w) >= 0; });
     });
     list(res, 'نتايج البحث');
