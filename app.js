@@ -20,7 +20,7 @@
   function card(p, full) {
     var food = /^مطاعم/.test(p.cat) || p.cat === 'كافيهات' || p.cat === 'كافتيريا' || p.cat === 'أسماك ومأكولات بحرية';
     var h = '<article class="card">';
-    h += '<div class="photo">' + (p.img ? '<img src="' + esc(p.img) + '" alt="' + esc(p.name) + '" loading="lazy">' : mark(p.cat)) + '</div>';
+    if (p.img) h += '<div class="photo"><img src="' + esc(p.img) + '" alt="' + esc(p.name) + '" loading="lazy"></div>';
     h += '<h3>' + esc(p.name) + '</h3>';
     h += '<span class="cat">' + esc(p.cat) + '</span>';
     if (p._d != null) h += '<p class="row muted"><b>يبعد عنك:</b> ' + p._d.toFixed(1) + ' كم</p>';
