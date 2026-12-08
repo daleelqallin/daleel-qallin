@@ -83,7 +83,8 @@
     var d = String(p.phone || '').replace(/\D/g, '');
     if (!d) return '';
     var no0 = d.replace(/^0+/, '');
-    return ' ' + d + ' ' + no0 + ' 20' + no0;
+    var last = d.slice(-10);
+    return ' ' + d + ' ' + no0 + ' 20' + no0 + ' 0' + last;
   }
   function search(q) {
     var nq = norm(q);
