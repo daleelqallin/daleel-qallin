@@ -173,6 +173,11 @@
     setTimeout(function () { b.textContent = 'شارك المكان'; }, 1800);
   });
 
+  function distTxt(d) {
+    if (d < 0.1) return 'أقل من 100 متر';
+    if (d < 1) return Math.round(d * 1000) + ' متر';
+    return d.toFixed(1) + ' كم';
+  }
   function distance(a, b, c, d) {
     var R = 6371, r = Math.PI / 180;
     var dLat = (c - a) * r, dLon = (d - b) * r;
