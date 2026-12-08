@@ -33,3 +33,11 @@ a{color:inherit;text-decoration:none}
 
 .photo{position:relative;overflow:hidden;aspect-ratio:16/10}
 .photo img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+
+/* wide screens: two-column card so the photo doesn't leave a big empty area */
+@media (min-width:700px){
+  .card{display:grid;grid-template-columns:240px 1fr;grid-auto-rows:min-content;column-gap:16px;align-items:start}
+  .card .photo{grid-column:1;grid-row:1 / span 8;margin:0;height:170px}
+  .card h3,.card .cat,.card .row,.card .actions{grid-column:2}
+  .card .actions{margin-top:6px}
+}
