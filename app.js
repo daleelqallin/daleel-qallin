@@ -25,7 +25,8 @@
     h += '<span class="cat">' + esc(p.cat) + '</span>';
     h += '<p class="row"><b>بيقدّم:</b> ' + esc(p.desc || p.type || 'مش متاح') + '</p>';
     h += '<p class="row"><b>التليفون:</b> ' + esc(p.phone || 'مش متاح') + '</p>';
-    h += '<p class="row"><b>العنوان:</b> ' + esc(p.addr || 'مش متاح') + '</p>';
+    var addrTxt = p.addr || (p.pc ? 'مش متاح — بلس كود: ' + p.pc : 'مش متاح');
+    h += '<p class="row"><b>العنوان:</b> ' + esc(addrTxt) + '</p>';
     if (p.hours) h += '<p class="row muted">' + esc(p.hours) + '</p>';
     if (full && p.rating) h += '<p class="row muted"><b>تقييم جوجل:</b> ' + esc(p.rating) + '</p>';
     if (food) h += '<p class="row muted"><b>المنيو:</b> ' + esc(p.menu || 'مش متاح') + '</p>';
