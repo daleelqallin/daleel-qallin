@@ -1,0 +1,127 @@
+(function () {
+  var DATA = null;
+  var view = document.getElementById('view');
+  var input = document.getElementById('q');
+
+  function norm(s) {
+    return (s || '').toLowerCase()
+      .replace(/[\u064b-\u0652\u0640]/g, '')
+      .replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+      .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function mark(cat) { return esc((cat || 'ق').trim().charAt(0)); }
+  function tel(p) { return 'tel:' + String(p || '').replace(/[^\d+]/g, ''); }
+
+  function card(p, full) {
+    var food = /^مطاعم/.test(p.cat) || p.cat === 'كافيهات' || p.cat === 'كافتيريا' || p.cat === 'أسماك ومأكولات بحرية';
+    var h = '<article class="card">';
+    h += '<div class="photo">' + mark(p.cat) + '</div>';
+    h += '<h3>' + esc(p.name) + '</h3>';
+    h += '<span class="cat">' + esc(p.cat) + '</span>';
+    h += '<p class="row"><b>بيقدّم:</b> ' + esc(p.type || 'مش متاح') + '</p>';
+    h += '<p class="row"><b>التليفون:</b> ' + esc(p.phone || 'مش متاح') + '</p>';
+    h += '<p class="row"><b>العنوان:</b> ' + esc(p.addr || 'مش متاح') + '</p>';
+    if (p.hours) h += '<p class="row muted">' + esc(p.hours) + '</p>';
+    if (full && p.rating) h += '<p class="row muted"><b>تقييم جوجل:</b> ' + esc(p.rating) + '</p>';
+    if (food) h += '<p class="row muted"><b>المنيو:</b> مش متاح</p>';
+    h += '<div class="actions">';
+    if (p.phone) h += '<a class="btn btn-primary" href="' + esc(tel(p.phone)) + '">اتصل</a>';
+    h += '<a class="btn btn-ghost" href="' + esc(p.link) + '" target="_blank" rel="noreferrer">افتح على الخريطة</a>';
+    h += '</div></article>';
+    return h;
+  }
+
+  function home() {
+    var counts = {};
+    DATA.places.forEach(function (p) { counts[p.cat] = (counts[p.cat] || 0) + 1; });
+    var h = '<div class="grid">';
+    DATA.categories.forEach(function (c) {
+      h += '<a class="tile" href="#/c/' + encodeURIComponent(c) + '">';
+      h += '<span class="mark">' + mark(c) + '</span>';
+      h += '<span><span class="t-name">' + esc(c) + '</span><br><span class="t-count">' + (counts[c] || 0) + ' مكان</span></span>';
+      h += '</a>';
+    });
+    h += '</div>';
+    view.innerHTML = h;
+  }
+
+  function list(places, title) {
+    var h = '<a class="back" href="#/">→ كل التصنيفات</a>';
+    if (title) h += '<h2 style="font-size:18px;margin:0 0 10px">' + esc(title) + '</h2>';
+    h += '<p class="row muted" style="margin-bottom:10px">' + places.length + ' مكان</p>';
+    if (!places.length) h += '<p class="loading">مفيش نتايج</p>';
+    places.forEach(function (p) { h += card(p, false); });
+    view.innerHTML = h;
+  }
+
+  function place(id) {
+    var p = DATA.places.filter(function (x) { return x.id === id; })[0];
+    if (!p) { view.innerHTML = '<p class="loading">المكان مش موجود</p>'; return; }
+    view.innerHTML = '<a class="back" href="#/">→ كل التصنيفات</a>' + card(p, true);
+  }
+
+  function about() {
+    view.innerHTML = '<div class="about"><h2 style="font-size:18px;margin:0 0 10px">عن الدليل</h2>' +
+      '<p>دليل محلات وخدمات مركز قلين — كفر الشيخ. البيانات متجمعة من خرائط جوجل وصفحات المحلات على فيسبوك ودلائل محلية، آخر تحديث ٨ ديسمبر ٢٠٢٦.</p>' +
+      '<p>أي خانة مش متأكدين منها مكتوب جنبها «مش متاح» — مفيش رقم أو عنوان أو صنف منيو مكتوب بالتخمين. الأرقام والعناوين محتاجة تأكيد بمكالمة قبل الاعتماد عليها.</p>' +
+      '<p>التطبيق بيشتغل من غير نت بعد أول فتح.</p></div>';
+  }
+
+  function search(q) {
+    var nq = norm(q);
+    var words = nq.split(' ').filter(Boolean);
+    var res = DATA.places.filter(function (p) {
+      if (!words.length) return false;
+      var hay = norm(p.name + ' ' + p.type + ' ' + p.addr + ' ' + p.cat + ' ' + p.note);
+      return words.every(function (w) { return hay.indexOf(w) >= 0; });
+    });
+    list(res, 'نتايج البحث');
+  }
+
+  function route() {
+    var h = location.hash || '#/';
+    document.querySelectorAll('.tabbar a').forEach(function (a) {
+      a.classList.toggle('on', h.indexOf('#' + a.getAttribute('href').slice(1)) === 0);
+    });
+    if (!DATA) return;
+    if (input.value.trim()) { search(input.value); return; }
+    if (h.indexOf('#/c/') === 0) {
+      var c = decodeURIComponent(h.slice(4));
+      list(DATA.places.filter(function (p) { return p.cat === c; }), c);
+    } else if (h.indexOf('#/p/') === 0) {
+      place(h.slice(4));
+    } else if (h === '#/all') {
+      list(DATA.places, 'كل الأماكن');
+    } else if (h === '#/about') {
+      about();
+    } else {
+      home();
+    }
+    window.scrollTo(0, 0);
+  }
+
+  var t = null;
+  input.addEventListener('input', function () {
+    clearTimeout(t);
+    t = setTimeout(function () { route(); }, 120);
+  });
+
+  fetch('./data.json').then(function (r) { return r.json(); }).then(function (d) {
+    DATA = d;
+    route();
+  }).catch(function () {
+    view.innerHTML = '<p class="loading">مش قادر أحمّل البيانات. اتأكد من النت وجرب تاني.</p>';
+  });
+
+  window.addEventListener('hashchange', route);
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    });
+  }
+})();
