@@ -23,7 +23,7 @@
     h += '<div class="photo">' + (p.img ? '<img src="' + esc(p.img) + '" alt="' + esc(p.name) + '" loading="lazy">' : mark(p.cat)) + '</div>';
     h += '<h3>' + esc(p.name) + '</h3>';
     h += '<span class="cat">' + esc(p.cat) + '</span>';
-    h += '<p class="row"><b>بيقدّم:</b> ' + esc(p.desc || p.type || 'مش متاح') + '</p>';
+    h += '<p class="row"><b>' + (p.desc ? 'بيقدّم:' : 'النوع:') + '</b> ' + esc(p.desc || p.type || 'مش متاح') + '</p>';
     h += '<p class="row"><b>التليفون:</b> ' + esc(p.phone || 'مش متاح') + '</p>';
     var addrTxt = p.addr || (p.pc ? 'مش متاح — بلس كود: ' + p.pc : 'مش متاح');
     h += '<p class="row"><b>العنوان:</b> ' + esc(addrTxt) + '</p>';
