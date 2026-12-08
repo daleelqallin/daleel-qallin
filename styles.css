@@ -45,3 +45,7 @@ a{color:inherit;text-decoration:none}
 
 /* nearest button on home */
 .btn.near{width:100%;margin:0 0 12px;background:var(--teal);color:#fff;border:0;font-family:inherit;font-size:15px;cursor:pointer}
+
+/* favourite star */
+.favbtn{border:0;background:transparent;font-size:22px;line-height:1;color:#d3cfc9;cursor:pointer;padding:0 4px;vertical-align:middle;font-family:inherit}
+.favbtn.on{color:#e0a500}

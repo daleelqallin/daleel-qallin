@@ -14,6 +14,13 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
+  function favIds() {
+    try { return JSON.parse(localStorage.getItem('daleel_fav') || '[]'); } catch (e) { return []; }
+  }
+  function setFavs(list) { try { localStorage.setItem('daleel_fav', JSON.stringify(list)); } catch (e) {} }
+  function savedPos() {
+    try { return JSON.parse(localStorage.getItem('daleel_pos') || 'null'); } catch (e) { return null; }
+  }
   function mark(cat) { return esc((cat || 'ق').trim().charAt(0)); }
   function tel(p) { return 'tel:' + String(p || '').replace(/[^\d+]/g, ''); }
 
@@ -23,6 +30,7 @@
     if (p.img) h += '<div class="photo"><img src="' + esc(p.img) + '" alt="' + esc(p.name) + '" loading="lazy"></div>';
     h += '<h3>' + esc(p.name) + '</h3>';
     h += '<span class="cat">' + esc(p.cat) + '</span>';
+    h += '<button class="favbtn' + (favIds().indexOf(p.id) >= 0 ? ' on' : '') + '" data-fav="' + esc(p.id) + '" aria-label="ضيف للمفضلة">★</button>';
     if (p._d != null) h += '<p class="row muted"><b>يبعد عنك:</b> ' + p._d.toFixed(1) + ' كم</p>';
     h += '<p class="row"><b>' + (p.desc ? 'بيقدّم:' : 'النوع:') + '</b> ' + esc(p.desc || p.type || 'مش متاح') + '</p>';
     h += '<p class="row"><b>التليفون:</b> ' + esc(p.phone || 'مش متاح') + '</p>';
@@ -54,10 +62,10 @@
     view.innerHTML = h;
   }
 
-  function list(places, title) {
+  function list(places, title, note) {
     var h = '<a class="back" href="#/">→ كل التصنيفات</a>';
     if (title) h += '<h2 style="font-size:18px;margin:0 0 10px">' + esc(title) + '</h2>';
-    h += '<p class="row muted" style="margin-bottom:10px">' + places.length + ' مكان</p>';
+    h += '<p class="row muted" style="margin-bottom:10px">' + places.length + ' مكان' + (note ? ' — ' + esc(note) : '') + '</p>';
     if (!places.length) h += '<p class="loading">مفيش نتايج</p>';
     places.forEach(function (p) { h += card(p, false); });
     view.innerHTML = h;
@@ -98,7 +106,19 @@
       var hay = norm(p.name + ' ' + p.type + ' ' + p.addr + ' ' + p.cat + ' ' + (p.note || '') + phvars(p));
       return words.every(function (w) { return hay.indexOf(w) >= 0; });
     });
-    list(res, 'نتايج البحث');
+    var pos = savedPos();
+    var note = '';
+    if (pos) {
+      res.forEach(function (p) { p._d = (p.lat && p.lon) ? distance(pos.lat, pos.lon, p.lat, p.lon) : null; });
+      res.sort(function (a, b) {
+        if (a._d == null && b._d == null) return 0;
+        if (a._d == null) return 1;
+        if (b._d == null) return -1;
+        return a._d - b._d;
+      });
+      note = 'مرتب بالمسافة من آخر مكان حددته';
+    }
+    list(res, 'نتايج البحث', note);
   }
 
   function route() {
@@ -113,6 +133,10 @@
       list(DATA.places.filter(function (p) { return p.cat === c; }), c);
     } else if (h.indexOf('#/p/') === 0) {
       place(h.slice(4));
+    } else if (h === '#/fav') {
+      var ids = favIds();
+      var favs = DATA.places.filter(function (p) { return ids.indexOf(p.id) >= 0; });
+      list(favs, 'المفضلة');
     } else if (h === '#/all') {
       list(DATA.places, 'كل الأماكن');
     } else if (h === '#/about') {
@@ -163,6 +187,7 @@
     if (btn) btn.textContent = 'جاري تحديد موقعك…';
     navigator.geolocation.getCurrentPosition(function (pos) {
       var la = pos.coords.latitude, lo = pos.coords.longitude;
+      try { localStorage.setItem('daleel_pos', JSON.stringify({ lat: la, lon: lo })); } catch (e) {}
       var list2 = DATA.places.filter(function (p) { return p.lat && p.lon; }).map(function (p) {
         p._d = distance(la, lo, p.lat, p.lon);
         return p;
@@ -182,7 +207,14 @@
   }
 
   document.addEventListener('click', function (e) {
-    if (e.target.closest('#near')) nearest();
+    if (e.target.closest('#near')) { nearest(); return; }
+    var f = e.target.closest('[data-fav]');
+    if (!f) return;
+    var id = f.getAttribute('data-fav');
+    var ids = favIds();
+    var i = ids.indexOf(id);
+    if (i >= 0) { ids.splice(i, 1); f.classList.remove('on'); } else { ids.push(id); f.classList.add('on'); }
+    setFavs(ids);
   });
 
   var t = null;
