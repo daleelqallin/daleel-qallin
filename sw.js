@@ -1,4 +1,4 @@
-const CACHE = 'daleel-qallin-c1f080ac';
+const CACHE = 'daleel-qallin-efeb0915';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './data.json', './manifest.json', './icon.svg'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
