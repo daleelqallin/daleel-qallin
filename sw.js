@@ -1,5 +1,5 @@
 const CACHE = 'daleel-qallin-v1';
-const ASSETS = ['./', './index.html', './styles.css', './app.js', './data.json', './manifest.json', './icon-192.png', './icon-512.png'];
+const ASSETS = ['./', './index.html', './styles.css', './app.js', './data.json', './manifest.json', './icon.svg'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
