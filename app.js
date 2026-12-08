@@ -23,12 +23,12 @@
     h += '<div class="photo">' + (p.img ? '<img src="' + esc(p.img) + '" alt="' + esc(p.name) + '" loading="lazy">' : mark(p.cat)) + '</div>';
     h += '<h3>' + esc(p.name) + '</h3>';
     h += '<span class="cat">' + esc(p.cat) + '</span>';
-    h += '<p class="row"><b>بيقدّم:</b> ' + esc(p.type || 'مش متاح') + '</p>';
+    h += '<p class="row"><b>بيقدّم:</b> ' + esc(p.desc || p.type || 'مش متاح') + '</p>';
     h += '<p class="row"><b>التليفون:</b> ' + esc(p.phone || 'مش متاح') + '</p>';
     h += '<p class="row"><b>العنوان:</b> ' + esc(p.addr || 'مش متاح') + '</p>';
     if (p.hours) h += '<p class="row muted">' + esc(p.hours) + '</p>';
     if (full && p.rating) h += '<p class="row muted"><b>تقييم جوجل:</b> ' + esc(p.rating) + '</p>';
-    if (food) h += '<p class="row muted"><b>المنيو:</b> مش متاح</p>';
+    if (food) h += '<p class="row muted"><b>المنيو:</b> ' + esc(p.menu || 'مش متاح') + '</p>';
     h += '<div class="actions">';
     if (p.phone) h += '<a class="btn btn-primary" href="' + esc(tel(p.phone)) + '">اتصل</a>';
     h += '<a class="btn btn-ghost" href="' + esc(p.link) + '" target="_blank" rel="noreferrer">افتح على الخريطة</a>';
